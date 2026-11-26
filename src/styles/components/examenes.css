@@ -13,3 +13,80 @@
   color: var(--text-dim);
   border: 1px solid var(--border);
 }
+.examenes-habilitados {
+  margin-bottom: 1.75rem;
+}
+.examenes-seccion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .75rem;
+}
+.examenes-seccion-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.examenes-seccion-header p {
+  margin: .2rem 0 0;
+  color: var(--text-dim);
+  font-size: .7rem;
+}
+.examenes-lista-habilitados {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+.examen-habilitado {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.examen-habilitado-info { min-width: 0; }
+.examen-habilitado-materia { font-size: .85rem; font-weight: 600; }
+.examen-habilitado-detalle,
+.examen-habilitado-fechas {
+  margin-top: .25rem;
+  color: var(--text-dim);
+  font-family: Inter, sans-serif;
+  font-size: .65rem;
+}
+.examen-habilitado-fechas { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.btn-inscripcion-examen {
+  flex: 0 0 auto;
+  padding: .5rem .8rem;
+  border: 1px solid var(--cursando);
+  border-radius: 8px;
+  background: rgba(49,130,206,.12);
+  color: var(--cursando);
+  font: 600 .7rem Inter, sans-serif;
+  cursor: pointer;
+}
+.btn-inscripcion-examen:disabled { opacity: .55; cursor: wait; }
+.badge-examen-inscripto {
+  background: rgba(56,161,105,.12);
+  color: var(--aprobada);
+}
+.examenes-vacio {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-dim);
+  text-align: center;
+  font-size: .75rem;
+}
+.examenes-mensaje {
+  margin-bottom: .65rem;
+  padding: .65rem .8rem;
+  border-radius: 8px;
+  font-size: .75rem;
+}
+.examenes-mensaje.error { color: var(--bloqueada-t); background: rgba(229,62,62,.1); }
+.examenes-mensaje.ok { color: var(--aprobada); background: rgba(56,161,105,.1); }
+.historial-header { margin-top: 1rem; }
+@media (max-width: 520px) {
+  .examen-habilitado { align-items: flex-start; }
+  .btn-inscripcion-examen { padding: .45rem .6rem; }
+}

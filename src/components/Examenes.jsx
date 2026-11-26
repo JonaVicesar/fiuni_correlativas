@@ -153,6 +153,11 @@ function estiloSelect() {
 
 export default function Examenes({ session }) {
   const [examenes, setExamenes] = useState([]);
+  const [derechos, setDerechos] = useState([]);
+  const [cargandoDerechos, setCargandoDerechos] = useState(true);
+  const [inscribiendo, setInscribiendo] = useState(null);
+  const [mensajeInscripcion, setMensajeInscripcion] = useState("");
+  const [errorInscripcion, setErrorInscripcion] = useState("");
   const [fuente, setFuente] = useState(""); //solo para saber de que endpoint 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -167,6 +172,10 @@ export default function Examenes({ session }) {
   // Solo si ambos fallan se muestra el error
   useEffect(() => {
     if (!session?.token) return;
+    apiFetch("/examenes/derechos", { token: session.token })
+      .then((data) => setDerechos(Array.isArray(data) ? data : data?.items ?? []))
+      .catch((err) => setErrorInscripcion(err.message || "No se pudieron cargar las mesas habilitadas"))
+      .finally(() => setCargandoDerechos(false));
     // funcion que pide un endpoint y normaliza la respuesta
     const pedir = (path) =>
       apiFetch(path, { method: "POST", token: session.token })
@@ -200,6 +209,27 @@ export default function Examenes({ session }) {
       }
     })();
   }, [session.token]);
+
+  async function inscribirse(examenId) {
+    setInscribiendo(examenId);
+    setMensajeInscripcion("");
+    setErrorInscripcion("");
+    try {
+      await apiFetch("/inscripcion-examen", {
+        method: "POST",
+        token: session.token,
+        body: { examenId: Number(examenId) },
+      });
+      setDerechos((actuales) => actuales.map((item) =>
+        Number(item.examenId) === Number(examenId) ? { ...item, inscripto: true } : item,
+      ));
+      setMensajeInscripcion("Inscripción realizada correctamente.");
+    } catch (err) {
+      setErrorInscripcion(err.message || "No se pudo completar la inscripción");
+    } finally {
+      setInscribiendo(null);
+    }
+  }
 
   // opciones de filtros
   const periodos = [...new Set(examenes.map((e) => e.periodo).filter(Boolean))];
@@ -255,22 +285,58 @@ export default function Examenes({ session }) {
     );
   }
 
-  if (examenes.length === 0) {
-    return (
-      <div
-        style={{
-          padding: "2rem",
-          textAlign: "center",
-          color: "var(--text-dim)",
-        }}
-      >
-        No hay exámenes registrados
-      </div>
-    );
-  }
-
   return (
     <div className="main">
+      <section className="examenes-habilitados">
+        <div className="examenes-seccion-header">
+          <div>
+            <h2>Exámenes habilitados</h2>
+            <p>Mesas en las que tenés derecho a inscribirte</p>
+          </div>
+          {!cargandoDerechos && <span className="badge-examen">{derechos.length} disponibles</span>}
+        </div>
+        {errorInscripcion && <div className="examenes-mensaje error" role="alert">{errorInscripcion}</div>}
+        {mensajeInscripcion && <div className="examenes-mensaje ok" role="status">{mensajeInscripcion}</div>}
+        {cargandoDerechos ? (
+          <div className="examenes-vacio">Cargando mesas habilitadas...</div>
+        ) : derechos.length === 0 ? (
+          <div className="examenes-vacio">No tenés mesas habilitadas para inscripción</div>
+        ) : (
+          <div className="examenes-lista-habilitados">
+            {derechos.map((item, idx) => {
+              const examenId = item.examenId ?? item.id;
+              const materia = nombreMateria(item) || "Materia sin nombre";
+              const fecha = item.fechaExamen ?? item.fecha;
+              const limite = item.fechaLimiteInscripcionExamen ?? item.fechaLimiteInscripcion;
+              const inscripto = Boolean(item.inscripto);
+              return (
+                <article className="card-materia examen-habilitado" key={examenId ?? idx}>
+                  <div className="examen-habilitado-info">
+                    <div className="examen-habilitado-materia">{materia}</div>
+                    <div className="examen-habilitado-detalle">
+                      {[item.codMateria, aTexto(item.instancia ?? item.tipo), aTexto(item.periodo)]
+                        .filter(Boolean).join(" · ")}
+                    </div>
+                    <div className="examen-habilitado-fechas">
+                      {fecha && <span>Examen: {formatearFecha(fecha)}</span>}
+                      {limite && <span>Inscripción hasta: {formatearFecha(limite)}</span>}
+                    </div>
+                  </div>
+                  {inscripto ? (
+                    <span className="badge-examen badge-examen-inscripto">Inscripto</span>
+                  ) : (
+                    <button className="btn-inscripcion-examen" onClick={() => inscribirse(examenId)}
+                      disabled={inscribiendo !== null || !examenId}>
+                      {inscribiendo === examenId ? "Inscribiendo..." : "Inscribirme"}
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+      <div className="examenes-seccion-header historial-header"><div><h2>Historial de exámenes</h2><p>Consultá tus resultados y detalles</p></div></div>
         {/* filtros*/}
       {(periodos.length > 0 ||
         estados.length > 0 ||
@@ -362,7 +428,9 @@ export default function Examenes({ session }) {
       )}
 
       {/* lista de examenes */}
-      {visibles.length === 0 ? (
+      {examenes.length === 0 ? (
+        <div className="examenes-vacio">No hay exámenes registrados</div>
+      ) : visibles.length === 0 ? (
         <div
           style={{
             padding: "2rem",
