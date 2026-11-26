@@ -291,7 +291,6 @@ export default function Examenes({ session }) {
         <div className="examenes-seccion-header">
           <div>
             <h2>Exámenes habilitados</h2>
-            <p>Mesas en las que tenés derecho a inscribirte</p>
           </div>
           {!cargandoDerechos && <span className="badge-examen">{derechos.length} disponibles</span>}
         </div>
