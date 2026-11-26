@@ -5,28 +5,25 @@ import "../styles/components/materia-modal.css";
 
 //constantes de notas
 const NOTAS = [
-  { nota: 5, pcMin: 90 },
-  { nota: 4, pcMin: 80 },
+  { nota: 5, pcMin: 91 },
+  { nota: 4, pcMin: 81 },
   { nota: 3, pcMin: 70 },
   { nota: 2, pcMin: 60 },
 ];
 
 /**
- * calcula un porcentaje minimo en el examen final para alcanzar una nota
- *
- * Formula
- * Si PF >= PP -> PC = PF
- * Si PP > PF -> PC = PPx0.4 + PFx0.6
- * Es requerido minino un 60 en el final
+ * Calcula el PF mínimo para alcanzar un porcentaje de calificación final.
+ * Con PP de 50–59 el propio umbral del Art. 63 exige llegar a 60 en PC;
+ * con PP >= 60 se aplica PC = 0.4 * PP + 0.6 * PF cuando PF < PP.
  */
 function pfNecesario(pp, pcObjetivo) {
-  const pfObjetivo = (pcObjetivo - pp * 0.4) / 0.6;
-
-  //si el pfObjetivo es menor a 60 (nota 2), retorna 60
-  if (pfObjetivo <= 60) return pcObjetivo;
-
-  if (pfObjetivo >= pp) return pcObjetivo; // si pfObjetivo ya es mayor o igual al pp el minimo es pcObjetivo (no tiene sentido que si pfObjetivo es <= 99  el minimo requerido sea ese)
-  return Math.round(pfObjetivo);
+  const ponderado = (pcObjetivo - pp * 0.4) / 0.6;
+  if (pp >= 50 && pp < 60 && pcObjetivo === 60) {
+    return Math.ceil((60 - pp * 0.4) / 0.6);
+  }
+  // Si PF alcanza/supera PP, el PC es PF; se puede llegar directo al objetivo.
+  const minimo = pcObjetivo >= pp ? pcObjetivo : ponderado;
+  return Math.ceil(Math.max(60, minimo));
 }
 
 function colorPP(pp) {
