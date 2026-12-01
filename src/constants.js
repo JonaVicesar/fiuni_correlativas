@@ -1,4 +1,4 @@
-export const API = "https://fiuni-server-production.up.railway.app"; //enlace del servidor
+export const API = "https://fiuni-server.onrender.com"; //enlace del servidor
 
 export const MAINTENANCE_MODE = false;
 
