@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api";
+import { GorroNavideno } from "./Navidad";
 
 function inicialesDe(nombre) {
   return (nombre || "")
@@ -64,6 +65,7 @@ export default function MenuPerfil({ session, onLogout, onNavegar }) {
           <span>{inicialesDe(session.nombre) || "?"}</span>
         )}
       </button>
+      <GorroNavideno />
 
       {abierto && (
         <div className="avatar-dropdown">

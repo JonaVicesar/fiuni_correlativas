@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "../api";
+import { GorroNavideno } from "./Navidad";
 
 function aTexto(valor) {
   if (valor === null || valor === undefined) return "";
@@ -584,51 +585,54 @@ export default function Perfil({ session }) {
           position: "relative",
         }}
       >
-        {perfil.foto ? (
-          <button
-            onClick={() => setFotoAmpliada(true)}
-            title="Ampliar foto"
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              cursor: "zoom-in",
-              borderRadius: "50%",
-            }}
-          >
-            <img
-              src={`data:${perfil.fotoTipo || "image/jpeg"};base64,${perfil.foto}`}
-              alt={nombreCompleto}
+        <span className="perfil-avatar-wrap">
+          {perfil.foto ? (
+            <button
+              onClick={() => setFotoAmpliada(true)}
+              title="Ampliar foto"
+              style={{
+                background: "none",
+                border: "none",
+                padding: 0,
+                cursor: "zoom-in",
+                borderRadius: "50%",
+              }}
+            >
+              <img
+                src={`data:${perfil.fotoTipo || "image/jpeg"};base64,${perfil.foto}`}
+                alt={nombreCompleto}
+                style={{
+                  width: "84px",
+                  height: "84px",
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  border: "2px solid var(--border2)",
+                  background: "var(--bg2)",
+                  display: "block",
+                }}
+              />
+            </button>
+          ) : (
+            <div
               style={{
                 width: "84px",
                 height: "84px",
                 borderRadius: "50%",
-                objectFit: "cover",
-                border: "2px solid var(--border2)",
-                background: "var(--bg2)",
-                display: "block",
+                background: "var(--accent)",
+                color: "#000",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "1.6rem",
+                fontWeight: "800",
+                fontFamily: "Lora, serif",
               }}
-            />
-          </button>
-        ) : (
-          <div
-            style={{
-              width: "84px",
-              height: "84px",
-              borderRadius: "50%",
-              background: "var(--accent)",
-              color: "#000",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "1.6rem",
-              fontWeight: "800",
-              fontFamily: "Lora, serif",
-            }}
-          >
-            {iniciales || "?"}
-          </div>
-        )}
+            >
+              {iniciales || "?"}
+            </div>
+          )}
+          <GorroNavideno className="gorro-perfil" />
+        </span>
         <div style={{ minWidth: 0, flex: "1 1 200px" }}>
           <div style={{ fontSize: "1.25rem", fontWeight: "800" }}>
             {nombreCompleto || "Alumno"}
