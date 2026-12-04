@@ -2,6 +2,7 @@ import { useState } from "react";
 import { apiFetch, storage } from "../api";
 import ojo from "../assets/ojo.svg";
 import ojoOff from "../assets/ojo-off.svg";
+import { LucesNavidenas } from "./Navidad";
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState("");
@@ -42,6 +43,7 @@ export default function Login({ onLogin }) {
 return (
     <div className="login-wrap">
       <div className="login-card">
+        <LucesNavidenas cantidad={16} className="luces-login" />
         <div className="login-mark" />
         <div className="login-logo"><span>FIUNI</span> Integral 2.0</div>
         <p className="login-sub">Ingresa con tu cuenta institucional</p>

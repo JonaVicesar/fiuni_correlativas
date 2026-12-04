@@ -15,6 +15,7 @@ import Footer from "./components/Footer";
 import Notificaciones from "./components/Notificaciones";
 import TareasIntegral from "./components/TareasIntegral";
 import Mantenimiento from "./components/Mantenimiento";
+import { LucesNavidenas } from "./components/Navidad";
 
 export default function App() {
   const [session, setSession] = useState(() => storage.get("session"));

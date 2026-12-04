@@ -2,6 +2,9 @@ export const API = "https://fiuni-server.onrender.com"; //enlace del servidor
 
 export const MAINTENANCE_MODE = false;
 
+// Decoraciones navideñas porque me gusta la navidad  
+export const NAVIDAD_ACTIVA = true;
+
 export const ESTADO_LABELS = {
   aprobada: "✓ Aprobada",
   cursando: "◉ Cursando",
