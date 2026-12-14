@@ -21,8 +21,10 @@ export default function Login({ onLogin }) {
         body: { email, password: pass },
     		skipAuthRedirect: true //configuracion para evitar la redireccion automatica, quieremos recibir el codigo http antes de que vuelva a cargar
       });
-      storage.set("session", data);
-      onLogin(data);
+      // materias ya quedo sembrada en la cache de apiFetch; no guardar en la sesion
+      const { materias, ...sessionData } = data;
+      storage.set("session", sessionData);
+      onLogin(sessionData);
 
 	
     } catch (err) {

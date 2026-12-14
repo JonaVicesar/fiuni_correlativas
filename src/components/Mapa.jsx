@@ -9,15 +9,21 @@
  */
 
 import { useState, useEffect } from "react";
-import { apiFetch } from "../api";
+import { apiFetch, cachePeek } from "../api";
 import { ESTADO_LABELS } from "../constants";
 import Spinner from "./Spinner";
 import NodoMateria from "./NodoMateria";
 import MateriaModal from "./MateriaModal";
 
 export default function Mapa({ session }) {
-  const [mapa, setMapa] = useState(null); // Datos del mapa de correlativas
-  const [loading, setLoading] = useState(true);
+  const [mapa, setMapa] = useState(() => {
+    const q = session?.carreraId ? `?carrera_id=${session.carreraId}` : "";
+    return cachePeek(`/mapa${q}`, { token: session?.token });
+  }); // Datos del mapa de correlativas
+  const [loading, setLoading] = useState(() => {
+    const q = session?.carreraId ? `?carrera_id=${session.carreraId}` : "";
+    return !cachePeek(`/mapa${q}`, { token: session?.token });
+  });
   const [error, setError] = useState("");
   const [modalMateria, setModalMateria] = useState(null); //materia para el modal
   const [historialMaterias, setHistorialMaterias] = useState(null);

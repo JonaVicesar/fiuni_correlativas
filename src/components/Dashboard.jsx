@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { apiFetch } from "../api";
+import { apiFetch, cachePeek } from "../api";
 import Spinner from "./Spinner";
 import MateriaModal from "./MateriaModal";
 import Libreta from "./Libreta";
@@ -17,8 +17,13 @@ function colorPP(porcentaje) {
 }
 
 export default function Dashboard({ session }) {
-  const [materias, setMaterias] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [materias, setMaterias] = useState(() => {
+    const c = cachePeek("/materias", { token: session?.token });
+    return Array.isArray(c) ? c.filter((m) => m.anho === new Date().getFullYear()) : [];
+  });
+  const [loading, setLoading] = useState(
+    () => !cachePeek("/materias", { token: session?.token }),
+  );
   const [error, setError] = useState("");
   const [modalMateria, setModalMateria] = useState(null);
   const [historialMaterias, setHistorialMaterias] = useState(null);
