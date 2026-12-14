@@ -1,25 +1,34 @@
-import { useEffect, useState } from "react";
-import { storage, apiFetch } from "./api";
+import { useEffect, useRef, useState, lazy, Suspense } from "react";
+import { storage, apiFetch, clearApiCache } from "./api";
 import { MAINTENANCE_MODE } from "./constants";
 import Login from "./components/Login";
 import Dashboard from "./components/Dashboard";
-import Mapa from "./components/Mapa";
-import Agenda from "./components/Calendario";
-import Aulas from "./components/Aulas";
-import Examenes from "./components/Examenes";
-import Perfil from "./components/Perfil";
 import Sidebar from "./components/Sidebar";
 import ToggleTema from "./components/ToggleTema";
 import MenuPerfil from "./components/MenuPerfil";
 import Footer from "./components/Footer";
-import Notificaciones from "./components/Notificaciones";
-import TareasIntegral from "./components/TareasIntegral";
+import Spinner from "./components/Spinner";
 import Mantenimiento from "./components/Mantenimiento";
 import { LucesNavidenas } from "./components/Navidad";
+
+// vistas secundarias solo se cargan bajo demanda
+const Mapa = lazy(() => import("./components/Mapa"));
+const Agenda = lazy(() => import("./components/Calendario"));
+const Aulas = lazy(() => import("./components/Aulas"));
+const Examenes = lazy(() => import("./components/Examenes"));
+const Perfil = lazy(() => import("./components/Perfil"));
+const Notificaciones = lazy(() => import("./components/Notificaciones"));
+const TareasIntegral = lazy(() => import("./components/TareasIntegral"));
 
 export default function App() {
   const [session, setSession] = useState(() => storage.get("session"));
   const [vista, setVista] = useState("dashboard");
+  // secciones ya visitadas quedan montadas para no recargar al volver
+  const [visitadas, setVisitadas] = useState({ dashboard: true });
+  const irA = (v) => {
+    setVista(v);
+    setVisitadas((p) => (p[v] ? p : { ...p, [v]: true }));
+  };
   const [sidebarAbierto, setSidebarAbierto] = useState(false);
   const [avisoNotif, setAvisoNotif] = useState(false);
   const [avisoNotifCerrado, setAvisoNotifCerrado] = useState(() => {
@@ -65,8 +74,11 @@ export default function App() {
 	// para notificaciones en el panel cuando se agregar nuevas tareas
   const [avisoTarea, setAvisoTarea] = useState(null);
 
+  const avisoTareaHechoRef = useRef(null);
   useEffect(() => {
     if (MAINTENANCE_MODE || !session?.token) { setAvisoTarea(null); return; }
+    if (avisoTareaHechoRef.current === session.token) return; // una sola vez por sesion
+    avisoTareaHechoRef.current = session.token;
     if (vista === "tareas") {
       (async () => {
         try {
@@ -138,7 +150,7 @@ export default function App() {
       } catch {}
     }
     setAvisoTarea(null);
-    setVista("tareas");
+    irA("tareas");
   };
 
   function handleLogin(data) {
@@ -146,6 +158,10 @@ export default function App() {
   }
   function handleLogout() {
     storage.del("session");
+    clearApiCache();
+    setVisitadas({ dashboard: true });
+    setVista("dashboard");
+    avisoTareaHechoRef.current = null;
     setSession(null);
   }
 
@@ -176,7 +192,7 @@ export default function App() {
               <button
                 key={v}
                 className={`header-nav-btn${vista === v ? " activo" : ""}`}
-                onClick={() => setVista(v)}
+                onClick={() => irA(v)}
               >
                 {label}
               </button>
@@ -189,7 +205,7 @@ export default function App() {
             <MenuPerfil
               session={session}
               onLogout={handleLogout}
-              onNavegar={setVista}
+              onNavegar={irA}
             />
           </div>
         </div>
@@ -204,7 +220,7 @@ export default function App() {
           <div className="aviso-notif-actions">
             <button
               className="aviso-notif-btn"
-              onClick={() => setVista("notificaciones")}
+              onClick={() => irA("notificaciones")}
             >
               Activar
             </button>
@@ -236,28 +252,27 @@ export default function App() {
         </div>
       )}
       <div className="main">
-        {vista === "dashboard" ? (
-          <Dashboard session={session} />
-        ) : vista === "agenda" ? (
-          <Agenda session={session} />
-        ) : vista === "aulas" ? (
-          <Aulas />
-        ) : vista === "examenes" ? (
-          <Examenes session={session} />
-        ) : vista === "perfil" ? (
-          <Perfil session={session} />
-        ) : vista === "notificaciones" ? (
-          <Notificaciones session={session} onNavegar={setVista} />
-        ) : vista === "tareas" ? (
-          <TareasIntegral session={session} />
-        ) : (
-          <Mapa session={session} />
+        {[
+          ["dashboard", <Dashboard key="db" session={session} />],
+          ["mapa", <Mapa key="mp" session={session} />],
+          ["agenda", <Agenda key="ag" session={session} />],
+          ["aulas", <Aulas key="au" />],
+          ["examenes", <Examenes key="ex" session={session} />],
+          ["perfil", <Perfil key="pf" session={session} />],
+          ["notificaciones", <Notificaciones key="nt" session={session} onNavegar={irA} />],
+          ["tareas", <TareasIntegral key="ti" session={session} />],
+        ].map(([nombre, comp]) =>
+          visitadas[nombre] ? (
+            <div key={nombre} style={{ display: vista === nombre ? "" : "none" }}>
+              <Suspense fallback={<Spinner texto="Cargando…" />}>{comp}</Suspense>
+            </div>
+          ) : null,
         )}
         <Sidebar
           abierto={sidebarAbierto}
           onClose={() => setSidebarAbierto(false)}
           vista={vista}
-          onNavegar={setVista}
+          onNavegar={irA}
         />
       </div>
       <Footer />
