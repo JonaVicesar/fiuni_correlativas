@@ -142,6 +142,60 @@
 .notif-chip-todas { margin-bottom: .7rem; }
 .notif-chip:hover { border-color: var(--accent); color: var(--accent); }
 
+.notif-toolbar {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-bottom: .7rem;
+}
+.notif-buscador {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex: 1 1 180px;
+  min-width: 150px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: .45rem .7rem;
+  color: var(--text-dim);
+  font-size: .78rem;
+}
+.notif-buscador input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-family: Inter, sans-serif;
+  font-size: .82rem;
+}
+.notif-buscador:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.notif-filtros { display: flex; gap: .35rem; flex-wrap: wrap; }
+.notif-filtro {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 500px;
+  color: var(--text-dim);
+  font-family: Inter, sans-serif;
+  font-size: .72rem;
+  font-weight: 600;
+  padding: .38rem .75rem;
+  cursor: pointer;
+  transition: .15s;
+}
+.notif-filtro:hover { border-color: var(--accent); color: var(--accent); }
+.notif-filtro.activo {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg2));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .notif-materias-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -179,6 +233,16 @@
 .notif-materia-codigo { font-size: .68rem; color: var(--text-dim); }
 
 .notif-empty { font-size: .82rem; color: var(--text-dim); text-align: center; padding: 1rem; }
+.notif-aviso {
+  font-size: .78rem;
+  line-height: 1.45;
+  color: var(--text);
+  background: color-mix(in srgb, var(--disponible) 12%, var(--bg2));
+  border: 1px solid color-mix(in srgb, var(--disponible) 35%, transparent);
+  border-radius: 8px;
+  padding: .55rem .75rem;
+  margin-bottom: .7rem;
+}
 .notif-actions { display: flex; align-items: center; gap: 1rem; margin-top: .8rem; flex-wrap: wrap; }
 .notif-guardar { width: auto; padding: .75rem 1.6rem; }
 .notif-msg { font-size: .82rem; padding: .35rem .7rem; border-radius: 20px; }
